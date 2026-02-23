@@ -1,4 +1,4 @@
-## Interview Speech Notes: Multi-Agent Flow
+## Multi-Agent Flow
 
 ### 1) Overall flow (general)
 
@@ -35,45 +35,42 @@ sequenceDiagram
 ### 2) Per-agent responsibilities (specific)
 
 #### Supervisor
-- Purpose: central orchestration and routing.
-- Context used: conversation history + outputs from specialist agents.
+- Purpose: orchestration
+- Context: conversation history + outputs from specialist agents.
 - Output: next route decision.
-- Extra behavior: logs and persists final state when conversation ends.
 
 #### Data Engineer
 - Purpose: generate SQL and retrieve survey data.
-- Context used: user question + schema/rules metadata.
+- Context: user question + schema/rules metadata.
 - Output: SQL, dataframe result, and SQL explanation.
 - Failure path: SQL generation failure or no-data returns structured fallback message and ends flow.
 
 #### Data Analyst
 - Purpose: answer user question from retrieved data.
-- Context used: dataframe + latest chat context.
+- Context: dataframe + latest chat context.
 - Output: concise insight text for business users.
-- Dependency: if dataset is missing, routes back to Data Engineer.
 
 #### Chart Engineer
 - Purpose: generate chart artifact and chart insight.
-- Context used: user request + dataframe.
-- Output: encoded image, csv, and short interpretation text.
-- Dependency: if dataset is missing, routes back to Data Engineer.
+- Context: user request + dataframe.
+- Output: encoded image and short interpretation text.
 
-### 3) Areas to improve
+### 3) Design rationale and improvement areas
 
-why multi agent
-- isolation, safety for prompt injesion (sql, python runtime)
-- independent development
-why skills
-- easier
-- skill are reusable in other project
-- easy to expand, like plugin
+#### Why multi-agent
+- Isolation and safety: separate high-risk tasks like SQL generation and Python runtime execution.
+- Independent evolution: retrieval, analysis, and visualization can be improved without changing the whole system.
 
-pros:
-- stable workflow
-- isolated agents and environment (safety)
+#### Potential design alternative: Skills-based architecture
+- Use reusable skills as modular capabilities instead of adding more fixed agents.
+- Faster extension: new capabilities can be integrated with lower orchestration overhead.
+- Reusability: the same skills can be shared across projects.
+- Plugin-like growth: capabilities can be added incrementally as needs evolve.
 
-to improve:
-- Planning layer: add a planning step for complex, multi-part questions 
-  - so the agent sequence is intentional, not reactive.
-- context engineering
-  - Shared context strategy: define what memory is passed at each handoff (raw data vs summarized context) to improve consistency and token efficiency.
+#### Current strengths
+- Stable orchestration workflow with clear specialist roles.
+- Better safety posture through task and harness isolation.
+
+#### Improvement areas
+- Planning layer: add a pre-execution planning step for complex, multi-part questions so routing is intentional, not reactive.
+- Context engineering: define a shared context for handoffs (what raw data vs summarized context to pass) to improve token efficiency.
